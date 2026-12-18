@@ -16,9 +16,8 @@ import {
   RotateCcw,
   ChevronRight,
   ChevronLeft,
-  Mountain,
-  AudioLines,
-  ChartNoAxesCombined,
+  HeartPulse,
+  Files,
 } from "lucide-react";
 import { animateKnot } from "./knot";
 import { supabase } from "./supabase";
@@ -32,42 +31,42 @@ const email = "harshitnarang07@yahoo.com";
 const sections = ["Home", "DSA", "Work", "About", "Journey"];
 const projects = [
   [
-    "MindCare",
-    "A student wellness chatbot that connects a React interface to the Groq API through an Express server.",
-    "React / Express / Groq",
-    "mindcare-mental-health-chatbot",
-    AudioLines,
+    "Synexa Pro AI",
+    "A healthcare platform for appointments, prescription scanning and medication reminders. I used Java 21 virtual threads to run three specialist AI agents in parallel, handle timeouts and combine their results.",
+    "Java 21 / Spring Boot / MySQL / Next.js",
+    "SynexaPro",
+    HeartPulse,
+    "Feb – Apr 2026",
   ],
   [
-    "Sudarshan",
-    "A digital model of village infrastructure where residents can report problems and administrators can track repairs.",
-    "TypeScript / Database design",
-    "Village-Infra",
-    Mountain,
+    "AEGIS",
+    "An offline AI workspace for creating, analyzing and summarizing DOCX, XLSX and PPTX files. I used local OCR for scans and indexed 384-dimensional MiniLM embeddings in FAISS so users can search documents without uploading them.",
+    "Python / FastAPI / React / TypeScript / Ollama / FAISS / PyTorch",
+    "sovereign-ai-workbench",
+    Files,
   ],
-  [
-    "Crypto Price Tracker",
-    "A Python tool for following live prices, charting portfolio performance and experimenting with price predictions.",
-    "Python / CoinGecko / scikit-learn",
-    "Crypto-Price-Tracker",
-    ChartNoAxesCombined,
-  ],
+];
+const skills = [
+  ["Languages", "C++, Java, Python, TypeScript, JavaScript, SQL"],
+  ["Web and data", "Spring Boot, FastAPI, REST APIs, MySQL, React, Next.js, Git"],
+  ["AI and ML", "PyTorch, Ollama, FAISS, OCR, retrieval-augmented generation (RAG)"],
+  ["CS fundamentals", "Time and space complexity, searching, sorting, multithreading, database design"],
 ];
 const timeline = [
   [
-    "Year 02",
-    "Bennett University",
-    "I’m working through data structures and algorithms, with an eye on software engineering internships at product companies.",
+    "Aug 2025 – Present",
+    "Software Development Intern · Aethertech",
+    "I developed and deployed 3+ web applications for 200+ business users, integrated 5+ external APIs and resolved 25+ production issues. I also documented 10+ software modules, demonstrated features to stakeholders and mentored 4 interns through onboarding and code reviews.",
   ],
   [
-    "Aug 2025",
-    "Software development intern · Aethertech",
-    "I worked on web apps for business teams, connected external APIs and tracked down bugs reported by users. I also helped new interns get started through code reviews.",
+    "Sep 2026",
+    "Smart India Internal Hackathon",
+    "My team placed 15th in Bennett University’s selection round for the Smart India Hackathon (BU SIH-26).",
   ],
   [
-    "Year 01",
-    "My first portfolio",
-    "I started my bachelor’s degree in 2025 and built the first version of this site. That year I worked on projects ranging from a banking system to a platform for reporting village infrastructure issues.",
+    "2025 – 2029",
+    "B.Tech in Computer Science and Engineering",
+    "Bennett University, Greater Noida, India. My first-year CGPA was 8.59/10. My coursework includes data structures and algorithms in C++, object-oriented programming in Java, database management systems (DBMS), statistical machine learning, probability and statistics.",
   ],
 ];
 function Socials() {
@@ -169,7 +168,7 @@ function Header() {
               href={"#" + id}
               aria-current={active === id ? "location" : undefined}
             >
-              {id === "Work" ? "Projects" : id}
+              {id === "Work" ? "Projects" : id === "Journey" ? "Experience" : id === "About" ? "Skills" : id}
             </a>
           ))}
         </nav>
@@ -330,6 +329,10 @@ function Practice() {
             array? Pick a target and watch the search range shrink by half each
             time.
           </p>
+          <p>I’ve solved 62 problems on LeetCode, including 21 Medium and 15 Hard.</p>
+          <a className="inlineLink" href="https://leetcode.com/u/harshitnarang21/">
+            LeetCode <ArrowUpRight size={17} />
+          </a>
           <a className="inlineLink" href={github + "/dsa-progress"}>
             My DSA tracker <ArrowUpRight size={17} />
           </a>
@@ -416,14 +419,14 @@ function useTable(table) {
 }
 
 function Work() {
-  const extra = useTable("projects");
+
   return (
     <section id="Work" className="wrap blockspace">
       <div className="label">02 / Projects</div>
       <h2>
         Selected work<b>.</b>
       </h2>
-      {projects.map(([name, description, tools, repo, Icon]) => (
+      {projects.map(([name, description, tools, repo, Icon, dates]) => (
         <a className="project" key={repo} href={github + "/" + repo}>
           <div className="symbol">
             <Icon size={38} strokeWidth={1.4} />
@@ -432,22 +435,12 @@ function Work() {
             <h3>{name}</h3>
             <p>{description}</p>
           </div>
-          <small>{tools}</small>
+          <small>{dates && <span className="dates">{dates}</span>}{tools}</small>
           <ArrowUpRight className="diagonal" />
         </a>
       ))}
       <div id="Portofolio">
-        {!!extra?.length && (
-          <details>
-            <summary>Project archive ({extra.length})</summary>
-            {extra.map((p) => (
-              <a className="row" href={"/project/" + p.id} key={p.id}>
-                {p.Title}
-                <ArrowUpRight />
-              </a>
-            ))}
-          </details>
-        )}
+
         <a className="inlineLink" href={github + "?tab=repositories"}>
           All repositories on GitHub <ArrowUpRight size={18} />
         </a>
@@ -470,33 +463,31 @@ function Story() {
             />
           </div>
           <div>
-            <div className="label">03 / About</div>
+            <div className="label">03 / About and skills</div>
             <h2>
               Hi, I’m Harshit<b>.</b>
             </h2>
             <p>
-              I’m in my second year at Bennett University in India, graduating
-              in 2029. I’m looking for a software engineering internship at a
-              product company where I can work on features people use every day.
+              I’m a second-year computer science student at Bennett University.
+              I’m looking for a software engineering internship at a product company.
+              I’m especially interested in how algorithms and database design affect performance.
             </p>
-            <p>
-              Right now I’m practicing DSA. I like starting with the simplest
-              solution, then asking what happens when the input gets a thousand
-              times bigger. I’m learning to explain where the extra time goes
-              and when it’s worth using more memory.
-            </p>
-            <h3>My toolkit</h3>
-            <p>
-              Python, TypeScript, JavaScript, React, Node.js, Supabase and
-              Firebase
-            </p>
+            <h3>Technical skills</h3>
+            <dl className="skills">
+              {skills.map(([name, list]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{list}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
       <section id="Journey" className="wrap blockspace">
-        <div className="label">04 / Experience</div>
+        <div className="label">04 / Work, achievements and education</div>
         <h2>
-          My journey<b>.</b>
+          Experience<b>.</b>
         </h2>
         {timeline.map(([date, title, story]) => (
           <article key={date}>

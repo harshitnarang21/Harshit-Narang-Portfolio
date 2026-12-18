@@ -999,3 +999,31 @@ textarea {
     display: none;
   }
 }
+.dates {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.skills {
+  margin-top: 16px;
+}
+.skills div {
+  display: grid;
+  grid-template-columns: 29% 1fr;
+  gap: 4%;
+  border-top: 1px solid #ffffff30;
+  padding: 14px 0;
+}
+.skills dt {
+  font-weight: 700;
+  color: #b2d1c6;
+}
+.skills dd {
+  color: var(--paper);
+}
+@media (max-width: 600px) {
+  .skills div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
