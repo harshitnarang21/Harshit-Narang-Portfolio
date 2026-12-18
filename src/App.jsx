@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -10,11 +10,17 @@ import {
   Download,
   Menu,
   X,
-  MapPin,
+  Pause,
+  Play,
+  MoveHorizontal,
+  RotateCcw,
+  ChevronRight,
+  ChevronLeft,
   Mountain,
   AudioLines,
   ChartNoAxesCombined,
 } from "lucide-react";
+import { animateKnot } from "./knot";
 import { supabase } from "./supabase";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -23,7 +29,7 @@ import "./portfolio.css";
 const Dashboard = lazy(() => import("./Pages/Dashboard"));
 const github = "https://github.com/harshitnarang21";
 const email = "harshitnarang07@yahoo.com";
-const sections = ["Home", "Work", "About", "Journey"];
+const sections = ["Home", "DSA", "Work", "About", "Journey"];
 const projects = [
   [
     "MindCare",
@@ -51,7 +57,7 @@ const timeline = [
   [
     "Year 02",
     "Bennett University",
-    "I’m exploring what happens behind the interface, from connecting an Express server to a language model to working with live market data in Python.",
+    "I’m working through data structures and algorithms, with an eye on software engineering internships at product companies.",
   ],
   [
     "Aug 2025",
@@ -86,31 +92,11 @@ function Socials() {
   );
 }
 
-function LocalTime() {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 10000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <div className="location">
-      <MapPin size={16} /> India <span />{" "}
-      {now.toLocaleTimeString("en-US", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-      })}{" "}
-      IST
-    </div>
-  );
-}
-
 function Header() {
   const [open, toggle] = useState(false);
   const [active, activate] = useState("Home");
   useEffect(() => {
     const root = document.querySelector(".site");
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const targets = [...sections, "Contact"].map((id) =>
       document.getElementById(id),
     );
@@ -119,10 +105,7 @@ function Header() {
       frame = null;
       const y = Math.max(0, window.scrollY);
       root.classList.toggle("scrolled", y > 36);
-      root.style.setProperty(
-        "--shift",
-        motion.matches ? "0px" : Math.min(y, innerHeight * 1.5) + "px",
-      );
+
       activate(
         targets
           .filter((el) => el.getBoundingClientRect().top < innerHeight * 0.4)
@@ -135,6 +118,22 @@ function Header() {
     function close(e) {
       if (e.key === "Escape") toggle(false);
     }
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add("seen");
+            reveal.unobserve(entry.target);
+          }
+      },
+      { threshold: 0.06 },
+    );
+    document
+      .querySelectorAll("h2, .lab, .project, .split, article, .mail")
+      .forEach((el) => {
+        el.classList.add("reveal");
+        reveal.observe(el);
+      });
     update();
     if (location.hash)
       document
@@ -143,17 +142,17 @@ function Header() {
     window.addEventListener("scroll", queue);
     window.addEventListener("resize", queue);
     window.addEventListener("keydown", close);
-    motion.addEventListener("change", queue);
     return () => {
+      reveal.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       window.removeEventListener("keydown", close);
-      motion.removeEventListener("change", queue);
     };
   }, []);
   return (
     <header>
+      <div className="meter" />
       <div
         className="wrap bar"
         onClick={(e) => {
@@ -161,8 +160,7 @@ function Header() {
         }}
       >
         <a href="#Home" className="brand" aria-label="Harshit Narang home">
-          <img src="/peak.svg" alt="" />
-          Harshit<span>.</span>
+          <img src="/hn.svg" alt="" />
         </a>
         <nav id="navigation" className={open ? "expanded" : ""}>
           {sections.map((id) => (
@@ -171,12 +169,12 @@ function Header() {
               href={"#" + id}
               aria-current={active === id ? "location" : undefined}
             >
-              {id}
+              {id === "Work" ? "Projects" : id}
             </a>
           ))}
         </nav>
         <a className="talk" href="#Contact">
-          Let’s talk <ArrowUpRight size={17} />
+          Get in touch <ArrowUpRight size={17} />
         </a>
         <button
           className="menu"
@@ -193,35 +191,206 @@ function Header() {
 }
 
 function Hero() {
+  const canvas = useRef(null);
+  const hit = useRef(null);
+  const paused = useRef(false);
+  const [off, setOff] = useState(false);
+  useEffect(() => animateKnot(canvas.current, hit.current, paused), []);
+  function motion() {
+    const site = hit.current.closest(".site");
+    paused.current = !paused.current;
+    site.classList.toggle("paused", paused.current);
+    document.documentElement.classList.toggle("noMotion", paused.current);
+    setOff(paused.current);
+    site.dispatchEvent(new Event("motionchange"));
+  }
   return (
-    <section id="Home">
-      <div className="scene" aria-hidden="true" />
-      <div className="wrap intro">
-        <div className="label">Front-end developer</div>
-        <h1>
-          Harshit
-          <br />
-          Narang<span>.</span>
-        </h1>
-        <p>
-          Second-year student at Bennett University.
-          <br />I build web apps with React and TypeScript.
-        </p>
-        <div className="actions">
-          <a className="primary" href="#Work">
-            View my work <ArrowDown size={18} />
+    <>
+      <div className="paper" aria-hidden="true" />
+      <div className="sculpture" aria-hidden="true">
+        <canvas ref={canvas} />
+        <svg
+          viewBox="-160 -160 320 320"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        >
+          {Array.from({ length: 220 }, (_, i) => {
+            const t = (i * Math.PI) / 110,
+              r = 80 + 37 * Math.cos(3 * t);
+            return (
+              <circle
+                key={i}
+                cx={r * Math.cos(2 * t)}
+                cy={r * Math.sin(2 * t)}
+                r="30"
+              />
+            );
+          })}
+        </svg>
+      </div>
+      <section id="Home" className="wrap">
+        <div className="intro">
+          <div className="label">
+            <i /> Software developer
+          </div>
+          <h1>
+            <span>Harshit</span>{" "}
+            <span>
+              Narang<b>.</b>
+            </span>
+          </h1>
+          <p>
+            Second-year student at Bennett University focused on{" "}
+            <strong>data structures &amp; algorithms.</strong>
+          </p>
+          <div className="actions">
+            <a className="primary" href="#Work">
+              View projects <ArrowDown size={18} />
+            </a>
+            <a className="resume" href="/Harshit_Narang_CV.pdf" download>
+              Resume <Download size={17} />
+            </a>
+          </div>
+        </div>
+        <div
+          className="diagram"
+          ref={hit}
+          tabIndex={0}
+          role="group"
+          aria-label="Trefoil knot. Drag or use left and right arrow keys to rotate."
+        >
+          <div className="plot" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <div className="orbit" />
+          </div>
+          <div className="caption">
+            <span>Fig. 01 &nbsp;/&nbsp; Trefoil knot</span>
+            <span>
+              <MoveHorizontal size={16} /> Drag to rotate
+            </span>
+          </div>
+        </div>
+        <div className="edge">
+          <Socials />
+          <a className="scroll" href="#DSA">
+            <ArrowDown size={16} /> Scroll down
           </a>
-          <a className="resume" href="/Harshit_Narang_CV.pdf" download>
-            Download CV <Download size={17} />
+          <button
+            type="button"
+            className="motion"
+            onClick={motion}
+            aria-pressed={off}
+          >
+            {off ? <Play size={14} /> : <Pause size={14} />}{" "}
+            {off ? "Resume motion" : "Pause motion"}
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+const numbers = [2, 6, 9, 15, 21, 28, 34, 47, 52, 66, 78, 91, 97];
+function trace(target) {
+  const frames = [];
+  let lo = 0,
+    hi = numbers.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    frames.push({ lo, hi, mid });
+    if (numbers[mid] === target) break;
+    if (numbers[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return frames;
+}
+
+function Practice() {
+  const [target, choose] = useState(78);
+  const [step, change] = useState(0);
+  const frames = trace(target);
+  const { lo, hi, mid } = frames[step];
+  const value = numbers[mid];
+  const found = value === target;
+  return (
+    <section id="DSA" className="wrap blockspace">
+      <div className="label">01 / Problem solving</div>
+      <h2>
+        DSA practice<b>.</b>
+      </h2>
+      <div className="lab">
+        <div>
+          <h3>Binary search</h3>
+          <p>
+            How many comparisons does it take to find a number in a sorted
+            array? Pick a target and watch the search range shrink by half each
+            time.
+          </p>
+          <a className="inlineLink" href={github + "/dsa-progress"}>
+            My DSA tracker <ArrowUpRight size={17} />
           </a>
         </div>
-      </div>
-      <div className="wrap edge">
-        <Socials />
-        <a className="scroll" href="#Work">
-          <i /> Scroll to explore
-        </a>
-        <LocalTime />
+        <div className="demo">
+          <div className="control">
+            <label>
+              Target{" "}
+              <select
+                value={target}
+                onChange={(e) => {
+                  choose(Number(e.target.value));
+                  change(0);
+                }}
+              >
+                {numbers.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <span>O(log n)</span>
+          </div>
+          <div className="bars" aria-hidden="true">
+            {numbers.map((n, i) => (
+              <div
+                key={n}
+                className={i === mid ? "mid" : i < lo || i > hi ? "out" : ""}
+              >
+                <i style={{ height: 24 + n + "px" }} />
+                {n}
+              </div>
+            ))}
+          </div>
+          <div aria-live="polite" className="reading">
+            Step {step + 1} &nbsp;·&nbsp;{" "}
+            {found
+              ? "Found " + target + " at index " + mid + "."
+              : value < target
+                ? value + " < " + target + ". Search the right half."
+                : value + " > " + target + ". Search the left half."}
+          </div>
+          <div className="buttons">
+            <button disabled={!step} onClick={() => change(step - 1)}>
+              <ChevronLeft size={16} /> Back
+            </button>
+            <button
+              className="primary"
+              onClick={() => change(found ? 0 : step + 1)}
+            >
+              {found ? (
+                <>
+                  Reset <RotateCcw size={15} />
+                </>
+              ) : (
+                <>
+                  Next step <ChevronRight size={16} />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -250,9 +419,9 @@ function Work() {
   const extra = useTable("projects");
   return (
     <section id="Work" className="wrap blockspace">
-      <div className="label">01 / Projects</div>
+      <div className="label">02 / Projects</div>
       <h2>
-        Selected work<span>.</span>
+        Selected work<b>.</b>
       </h2>
       {projects.map(([name, description, tools, repo, Icon]) => (
         <a className="project" key={repo} href={github + "/" + repo}>
@@ -301,32 +470,33 @@ function Story() {
             />
           </div>
           <div>
-            <div className="label">02 / About</div>
+            <div className="label">03 / About</div>
             <h2>
-              Hi, I’m Harshit<span>.</span>
+              Hi, I’m Harshit<b>.</b>
             </h2>
             <p>
-              I’m a second-year bachelor’s student at Bennett University in
-              India, graduating in 2029. Front-end development is where I
-              started, and it’s still the part I enjoy most.
+              I’m in my second year at Bennett University in India, graduating
+              in 2029. I’m looking for a software engineering internship at a
+              product company where I can work on features people use every day.
             </p>
             <p>
-              I like figuring out the details someone notices when they use an
-              app. What should a student see while a chatbot is thinking? How
-              does a resident know someone has picked up their report?
+              Right now I’m practicing DSA. I like starting with the simplest
+              solution, then asking what happens when the input gets a thousand
+              times bigger. I’m learning to explain where the extra time goes
+              and when it’s worth using more memory.
             </p>
             <h3>My toolkit</h3>
             <p>
-              React, TypeScript, JavaScript, HTML, CSS, Node.js, Supabase,
-              Firebase and Python
+              Python, TypeScript, JavaScript, React, Node.js, Supabase and
+              Firebase
             </p>
           </div>
         </div>
       </section>
       <section id="Journey" className="wrap blockspace">
-        <div className="label">03 / Experience</div>
+        <div className="label">04 / Experience</div>
         <h2>
-          My journey<span>.</span>
+          My journey<b>.</b>
         </h2>
         {timeline.map(([date, title, story]) => (
           <article key={date}>
@@ -378,9 +548,9 @@ function Contact() {
   return (
     <footer id="Contact">
       <div className="wrap">
-        <div className="label">04 / Contact</div>
+        <div className="label">05 / Contact</div>
         <h2>
-          Let’s talk<span>.</span>
+          Let’s talk<b>.</b>
         </h2>
         <a className="mail" href={"mailto:" + email}>
           {email} <ArrowUpRight />
@@ -474,6 +644,29 @@ export default function App() {
                 <Header />
                 <main>
                   <Hero />
+                  <div aria-hidden="true" className="tape">
+                    <div>
+                      {[
+                        "Arrays",
+                        "Binary search",
+                        "Stacks",
+                        "Recursion",
+                        "Trees",
+                        "Graphs",
+                        "Sorting",
+                        "Arrays",
+                        "Binary search",
+                        "Stacks",
+                        "Recursion",
+                        "Trees",
+                        "Graphs",
+                        "Sorting",
+                      ].map((name, i) => (
+                        <span key={i}>{name}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <Practice />
                   <Work />
                   <Story />
                 </main>
