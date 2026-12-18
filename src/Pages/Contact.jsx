@@ -6,7 +6,6 @@ import Komentar from "../components/Commentar";
 import Swal from "sweetalert2";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import axios from "axios";
 import { supabase } from "../supabase";
 
 const ContactPage = () => {
@@ -67,27 +66,6 @@ const ContactPage = () => {
       }
 
       console.log('Message saved to Supabase:', data);
-
-      // Optional: Also send email via FormSubmit (if you want email notifications)
-      try {
-        const formSubmitUrl = 'https://formsubmit.co/ekizulfarrachman@gmail.com';
-        const submitData = new FormData();
-        submitData.append('name', formData.name);
-        submitData.append('email', formData.email);
-        submitData.append('message', formData.message);
-        submitData.append('_subject', 'New Message from Portfolio Website');
-        submitData.append('_captcha', 'false');
-        submitData.append('_template', 'table');
-
-        await axios.post(formSubmitUrl, submitData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-      } catch (emailError) {
-        // Email sending failed, but message is saved in Supabase
-        console.log('Email notification failed, but message saved:', emailError);
-      }
 
       Swal.fire({
         title: 'Success!',
