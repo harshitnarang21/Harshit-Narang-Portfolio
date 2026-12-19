@@ -4,6 +4,7 @@ const vertex = `#version 300 es
 precision highp float;
 in vec2 uv;
 uniform vec3 rotation;
+uniform float scrollPhase;
 uniform float clock;
 out vec2 tex;
 out vec3 normal;
@@ -14,7 +15,11 @@ mat2 rotate(float a) {
 }
 vec3 curve(float t) {
   float r=1.64 + .77*cos(3.*t);
-  return vec3(r*cos(2.*t),r*sin(2.*t),.98*sin(3.*t));
+  vec3 knot=vec3(r*cos(2.*t),r*sin(2.*t),.98*sin(3.*t));
+  vec3 wave=vec3(2.*cos(t),2.*sin(t),.87*sin(4.*t));
+  vec3 ring=vec3(2.25*cos(t),2.25*sin(t),0.);
+  float morph=.5-.5*cos(scrollPhase*3.);
+  return mix(knot,mix(wave,ring,.5-.5*cos(scrollPhase*1.3)),morph);
 }
 void main(){
   vec2 angle=uv*6.2831853;
@@ -112,13 +117,15 @@ function renderer(canvas) {
   gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.DEPTH_TEST);
   const rotation = gl.getUniformLocation(program, "rotation");
+  const phase = gl.getUniformLocation(program, "scrollPhase");
   const clock = gl.getUniformLocation(program, "clock");
   return {
-    draw(x, y, z, t) {
+    draw(x, y, z, t, scroll) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(rotation, x, y, z);
       gl.uniform1f(clock, t);
+      gl.uniform1f(phase, scroll);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     },
     destroy() {
@@ -199,6 +206,7 @@ export function animateKnot(canvas, hit, paused) {
         0.21 + Math.sin(time * 0.33) * 0.21 + px + depth * 0.78,
         z,
         time + depth * 3,
+        depth,
       );
     else
       fallback.style.transform = "rotate(" + z + "rad) rotateX(" + dy + "rad)";

@@ -1027,3 +1027,341 @@ textarea {
     gap: 4px;
   }
 }
+:root.dark {
+  --paper: #101514;
+  --ink: #eeede7;
+  --accent: #92cabb;
+  --muted: #bdcdc6;
+  --line: #accec13d;
+  color-scheme: dark;
+}
+.dark .brand img {
+  filter: brightness(0) invert(0.9);
+}
+.dark .scrolled header,
+.dark header:has(.expanded) {
+  background: #101514ee;
+}
+.dark .paper {
+  filter: invert(1);
+}
+.dark .project p,
+.dark .lab p,
+.dark article p,
+.dark .detail p {
+  color: var(--muted);
+}
+.dark .project:before,
+.dark input,
+.dark textarea {
+  background: #263d37;
+}
+.dark .sculpture canvas {
+  filter: brightness(1.5);
+}
+.dark .primary:hover {
+  background: #adcfc5;
+  color: #101514;
+}
+.dark #About,
+.demo,
+.demo .buttons button:not(.primary) {
+  color: #eeede7;
+}
+.demo .buttons button:hover:not(:disabled) {
+  background: #eeede7;
+  color: #101514;
+}
+.demo .buttons .primary {
+  color: #101514;
+}
+.tools {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+  margin-right: 20px;
+}
+.tools button,
+.close {
+  padding: 6px;
+}
+.tools button:hover,
+.close:hover,
+.readStudy,
+.activity a:hover {
+  color: var(--accent);
+}
+.project {
+  width: 100%;
+  text-align: left;
+}
+.readStudy {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+dialog {
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(92vw, 800px);
+  max-height: 90svh;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+dialog::backdrop {
+  background: #091916a8;
+  backdrop-filter: blur(6px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.sheet {
+  padding: clamp(24px, 4vw, 54px);
+  position: relative;
+}
+.close {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+}
+.sheet h2 {
+  font-size: clamp(30px, 4vw, 56px);
+  margin: 20px 0;
+}
+.sheet p {
+  margin: 14px 0;
+}
+.sheet input {
+  width: 92%;
+  margin-bottom: 15px;
+}
+.command {
+  display: block;
+  padding: 10px 0;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.command:hover,
+.command:focus {
+  color: var(--accent);
+  padding-left: 8px;
+}
+.sheet object {
+  width: 100%;
+  height: 62vh;
+  margin-top: 12px;
+}
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0;
+}
+.flow button,
+.mode {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 14px;
+}
+.flow button[aria-pressed="true"],
+.lit {
+  background: var(--accent);
+  color: var(--paper);
+}
+.explain {
+  border-left: 3px solid var(--accent);
+  padding-left: 18px;
+  animation: rise 0.35s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0.3;
+  }
+}
+.activity {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  margin: 0 0 80px;
+}
+.activity > div {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  min-width: 0;
+}
+.activity a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.activity h3 {
+  margin: 16px 0 8px;
+}
+.activity small {
+  color: var(--muted);
+  font-family: var(--mono);
+  display: block;
+  margin: 12px 0;
+}
+.activity summary {
+  font-size: 16px;
+}
+.heat {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin: 20px 0;
+}
+.heat i {
+  aspect-ratio: 1;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.mode {
+  background: var(--paper);
+  width: 100%;
+  margin-top: 22px;
+  font-size: 17px;
+}
+.lab {
+  border-top: 1px solid var(--line);
+  padding-top: 50px;
+}
+.lab > * {
+  min-width: 0;
+}
+.lab pre {
+  margin-top: 20px;
+  font: 14px/1.65 var(--mono);
+  overflow: auto;
+}
+.lab pre span {
+  display: block;
+  padding: 0 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.graph {
+  width: 100%;
+  margin: 16px auto;
+  max-height: 310px;
+  font: 13px var(--mono);
+}
+.bars i {
+  transition:
+    height 0.35s,
+    transform 0.4s,
+    background 0.35s;
+}
+.buttons {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.buttons select {
+  background: #324341;
+  border-radius: 4px;
+  padding: 8px;
+}
+.timeline {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+.timeline article:after {
+  content: "";
+  position: absolute;
+  left: -33px;
+  top: 46px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+  transition: background 0.4s;
+}
+.timeline article:has(details[open]):after {
+  background: var(--accent);
+}
+.timeline details {
+  border: 0;
+  padding: 0;
+}
+.timeline summary {
+  font: 750 clamp(21px, 2vw, 34px) "Manrope Variable";
+  letter-spacing: -0.04em;
+  list-style: none;
+}
+.timeline summary:after {
+  content: " +";
+  color: var(--accent);
+}
+.timeline details[open] summary:after {
+  content: " −";
+}
+.timeline details[open] p {
+  animation: rise 0.45s;
+}
+@media (min-width: 851px) {
+  nav {
+    left: 44%;
+    gap: clamp(16px, 2.2vw, 38px);
+  }
+}
+@media (max-width: 1120px) {
+  .bar .talk {
+    display: none;
+  }
+  .tools {
+    margin-right: 0;
+  }
+}
+@media (max-width: 850px) {
+  .activity {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .heat {
+    max-width: 490px;
+  }
+  .bar .talk {
+    display: flex;
+    margin-left: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .tools {
+    gap: 4px;
+  }
+  .menu {
+    margin-left: 10px;
+  }
+  .bar .talk {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .lab pre {
+    font-size: 12px;
+  }
+  .buttons button,
+  .buttons .primary,
+  .buttons select {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .timeline article:after {
+    top: 37px;
+  }
+}
+@media (max-width: 360px) {
+  .bar .talk {
+    display: none;
+  }
+}

@@ -1,3 +1,5 @@
+import Practice from "./Practice";
+import Tools from "./Tools";
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
 import {
@@ -7,15 +9,11 @@ import {
   Github,
   Linkedin,
   Instagram,
-  Download,
   Menu,
   X,
   Pause,
   Play,
   MoveHorizontal,
-  RotateCcw,
-  ChevronRight,
-  ChevronLeft,
   HeartPulse,
   Files,
 } from "lucide-react";
@@ -28,6 +26,8 @@ import "./portfolio.css";
 const Dashboard = lazy(() => import("./Pages/Dashboard"));
 const github = "https://github.com/harshitnarang21";
 const email = "harshitnarang07@yahoo.com";
+const launch = (detail) =>
+  window.dispatchEvent(new CustomEvent("portfolio-open", { detail }));
 const sections = ["Home", "DSA", "Work", "About", "Journey"];
 const projects = [
   [
@@ -48,9 +48,18 @@ const projects = [
 ];
 const skills = [
   ["Languages", "C++, Java, Python, TypeScript, JavaScript, SQL"],
-  ["Web and data", "Spring Boot, FastAPI, REST APIs, MySQL, React, Next.js, Git"],
-  ["AI and ML", "PyTorch, Ollama, FAISS, OCR, retrieval-augmented generation (RAG)"],
-  ["CS fundamentals", "Time and space complexity, searching, sorting, multithreading, database design"],
+  [
+    "Web and data",
+    "Spring Boot, FastAPI, REST APIs, MySQL, React, Next.js, Git",
+  ],
+  [
+    "AI and ML",
+    "PyTorch, Ollama, FAISS, OCR, retrieval-augmented generation (RAG)",
+  ],
+  [
+    "CS fundamentals",
+    "Time and space complexity, searching, sorting, multithreading, database design",
+  ],
 ];
 const timeline = [
   [
@@ -62,6 +71,16 @@ const timeline = [
     "Sep 2026",
     "Smart India Internal Hackathon",
     "My team placed 15th in Bennett University’s selection round for the Smart India Hackathon (BU SIH-26).",
+  ],
+  [
+    "Sep 2026",
+    "AEGIS",
+    "I built an offline workspace for querying private documents. Local OCR turns scans into searchable text, and FAISS finds passages for a local language model.",
+  ],
+  [
+    "Feb – Apr 2026",
+    "Synexa Pro AI",
+    "I used Java virtual threads to coordinate three concurrent requests. A timeout on one request lets the dashboard show the responses that came back.",
   ],
   [
     "2025 – 2029",
@@ -161,6 +180,7 @@ function Header() {
         <a href="#Home" className="brand" aria-label="Harshit Narang home">
           <img src="/hn.svg" alt="" />
         </a>
+        <Tools />
         <nav id="navigation" className={open ? "expanded" : ""}>
           {sections.map((id) => (
             <a
@@ -168,7 +188,13 @@ function Header() {
               href={"#" + id}
               aria-current={active === id ? "location" : undefined}
             >
-              {id === "Work" ? "Projects" : id === "Journey" ? "Experience" : id === "About" ? "Skills" : id}
+              {id === "Work"
+                ? "Projects"
+                : id === "Journey"
+                  ? "Experience"
+                  : id === "About"
+                    ? "Skills"
+                    : id}
             </a>
           ))}
         </nav>
@@ -247,9 +273,9 @@ function Hero() {
             <a className="primary" href="#Work">
               View projects <ArrowDown size={18} />
             </a>
-            <a className="resume" href="/Harshit_Narang_CV.pdf" download>
-              Resume <Download size={17} />
-            </a>
+            <button className="resume" onClick={() => launch("Resume")}>
+              Resume <ArrowUpRight size={17} />
+            </button>
           </div>
         </div>
         <div
@@ -293,112 +319,6 @@ function Hero() {
   );
 }
 
-const numbers = [2, 6, 9, 15, 21, 28, 34, 47, 52, 66, 78, 91, 97];
-function trace(target) {
-  const frames = [];
-  let lo = 0,
-    hi = numbers.length - 1;
-  while (lo <= hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    frames.push({ lo, hi, mid });
-    if (numbers[mid] === target) break;
-    if (numbers[mid] < target) lo = mid + 1;
-    else hi = mid - 1;
-  }
-  return frames;
-}
-
-function Practice() {
-  const [target, choose] = useState(78);
-  const [step, change] = useState(0);
-  const frames = trace(target);
-  const { lo, hi, mid } = frames[step];
-  const value = numbers[mid];
-  const found = value === target;
-  return (
-    <section id="DSA" className="wrap blockspace">
-      <div className="label">01 / Problem solving</div>
-      <h2>
-        DSA practice<b>.</b>
-      </h2>
-      <div className="lab">
-        <div>
-          <h3>Binary search</h3>
-          <p>
-            How many comparisons does it take to find a number in a sorted
-            array? Pick a target and watch the search range shrink by half each
-            time.
-          </p>
-          <p>I’ve solved 62 problems on LeetCode, including 21 Medium and 15 Hard.</p>
-          <a className="inlineLink" href="https://leetcode.com/u/harshitnarang21/">
-            LeetCode <ArrowUpRight size={17} />
-          </a>
-          <a className="inlineLink" href={github + "/dsa-progress"}>
-            My DSA tracker <ArrowUpRight size={17} />
-          </a>
-        </div>
-        <div className="demo">
-          <div className="control">
-            <label>
-              Target{" "}
-              <select
-                value={target}
-                onChange={(e) => {
-                  choose(Number(e.target.value));
-                  change(0);
-                }}
-              >
-                {numbers.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <span>O(log n)</span>
-          </div>
-          <div className="bars" aria-hidden="true">
-            {numbers.map((n, i) => (
-              <div
-                key={n}
-                className={i === mid ? "mid" : i < lo || i > hi ? "out" : ""}
-              >
-                <i style={{ height: 24 + n + "px" }} />
-                {n}
-              </div>
-            ))}
-          </div>
-          <div aria-live="polite" className="reading">
-            Step {step + 1} &nbsp;·&nbsp;{" "}
-            {found
-              ? "Found " + target + " at index " + mid + "."
-              : value < target
-                ? value + " < " + target + ". Search the right half."
-                : value + " > " + target + ". Search the left half."}
-          </div>
-          <div className="buttons">
-            <button disabled={!step} onClick={() => change(step - 1)}>
-              <ChevronLeft size={16} /> Back
-            </button>
-            <button
-              className="primary"
-              onClick={() => change(found ? 0 : step + 1)}
-            >
-              {found ? (
-                <>
-                  Reset <RotateCcw size={15} />
-                </>
-              ) : (
-                <>
-                  Next step <ChevronRight size={16} />
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function useTable(table) {
   const [rows, setRows] = useState(supabase ? null : []);
   useEffect(() => {
@@ -419,7 +339,6 @@ function useTable(table) {
 }
 
 function Work() {
-
   return (
     <section id="Work" className="wrap blockspace">
       <div className="label">02 / Projects</div>
@@ -427,20 +346,23 @@ function Work() {
         Selected work<b>.</b>
       </h2>
       {projects.map(([name, description, tools, repo, Icon, dates]) => (
-        <a className="project" key={repo} href={github + "/" + repo}>
+        <button className="project" key={repo} onClick={() => launch(repo)}>
           <div className="symbol">
             <Icon size={38} strokeWidth={1.4} />
           </div>
           <div>
             <h3>{name}</h3>
             <p>{description}</p>
+            <span className="readStudy">Explore architecture ↗</span>
           </div>
-          <small>{dates && <span className="dates">{dates}</span>}{tools}</small>
+          <small>
+            {dates && <span className="dates">{dates}</span>}
+            {tools}
+          </small>
           <ArrowUpRight className="diagonal" />
-        </a>
+        </button>
       ))}
       <div id="Portofolio">
-
         <a className="inlineLink" href={github + "?tab=repositories"}>
           All repositories on GitHub <ArrowUpRight size={18} />
         </a>
@@ -469,8 +391,9 @@ function Story() {
             </h2>
             <p>
               I’m a second-year computer science student at Bennett University.
-              I’m looking for a software engineering internship at a product company.
-              I’m especially interested in how algorithms and database design affect performance.
+              I’m looking for a software engineering internship at a product
+              company. I’m especially interested in how algorithms and database
+              design affect performance.
             </p>
             <h3>Technical skills</h3>
             <dl className="skills">
@@ -489,15 +412,19 @@ function Story() {
         <h2>
           Experience<b>.</b>
         </h2>
-        {timeline.map(([date, title, story]) => (
-          <article key={date}>
-            <small>{date}</small>
-            <div>
-              <h3>{title}</h3>
-              <p>{story}</p>
-            </div>
-          </article>
-        ))}
+        <div className="timeline">
+          {timeline.map(([date, title, story]) => (
+            <article key={title}>
+              <small>{date}</small>
+              <div>
+                <details open={date.startsWith("Aug")}>
+                  <summary>{title}</summary>
+                  <p>{story}</p>
+                </details>
+              </div>
+            </article>
+          ))}
+        </div>
         {!!certificates?.length && (
           <details>
             <summary>Certificates ({certificates.length})</summary>
